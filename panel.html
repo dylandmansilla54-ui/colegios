@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel — AulaClara</title>
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --ink: #172521;
+      --muted: #5a6b65;
+      --sidebar: #16332b;
+      --sidebar-ink: #e8f0ed;
+      --accent: #e06d53;
+      --border: #dfe6e3;
+      --ok: #1b5e20;
+      --ok-bg: #e8f5e9;
+      --warn: #8d6e00;
+      --warn-bg: #fff8e1;
+      --err: #b71c1c;
+      --err-bg: #ffebee;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: var(--sidebar);
+      color: var(--sidebar-ink);
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.75;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      font: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .nav-btn {
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: var(--sidebar-ink);
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.88rem;
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .session-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+      align-items: center;
+    }
+    .session-actions a {
+      color: #cde0d9;
+      text-decoration: none;
+      font-size: 0.84rem;
+    }
+    .session-actions button {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: transparent;
+      color: #fff;
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1120px;
+    }
+
+    .top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .date-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .role-banner {
+      display: none;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #f2dc9b;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .role-banner.show { display: block; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+    }
+    .metric-card span { color: var(--muted); font-size: 0.85rem; }
+    .metric-card strong { display: block; font-size: 1.8rem; margin-top: 0.3rem; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0.6rem 0.95rem;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--sidebar);
+      color: #fff;
+      border-color: var(--sidebar);
+    }
+
+    .student-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .status-group { display: flex; gap: 0.4rem; }
+    .status-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 0.38rem 0.7rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .status-btn.active.presente { background: var(--ok-bg); color: var(--ok); border-color: #a5d6a7; font-weight: 700; }
+    .status-btn.active.tarde { background: var(--warn-bg); color: var(--warn); border-color: #ffe082; font-weight: 700; }
+    .status-btn.active.ausente { background: var(--err-bg); color: var(--err); border-color: #ef9a9a; font-weight: 700; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; }
+    .grade-input { width: 76px; padding: 0.4rem 0.5rem; }
+    .avg-badge {
+      display: inline-block;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .avg-badge.low { background: var(--err-bg); color: var(--err); }
+
+    .notice-form { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .notice-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .notice-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 0.6rem;
+    }
+    .read-pill { background: #eef3f1; padding: 0.2rem 0.55rem; border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      background: var(--sidebar);
+      color: #fff;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      transition: all 0.2s ease;
+    }
+    .sync-badge.loading {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .sync-badge.error {
+      background: var(--err-bg);
+      color: var(--err);
+    }
+    .sync-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    input[readonly] {
+      background: #f4f6f5;
+      color: #4f5b55;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">AulaClara</div>
+    <div>
+      <label class="field-label" for="courseSelect">Curso activo</label>
+      <select id="courseSelect">
+        <option value="3b">3.º Año "B"</option>
+        <option value="4a">4.º Año "A"</option>
+      </select>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-panel="attendance">Asistencia</button>
+      <button class="nav-btn" data-panel="grades">Calificaciones</button>
+      <button class="nav-btn" data-panel="notices">Comunicados</button>
+    </nav>
+
+    <div class="sidebar-footer" id="sidebarFooter"></div>
+  </aside>
+
+  <main class="main">
+    <h1 id="courseTitle" style="margin:0 0 0.25rem;">3.º Año "B"</h1>
+    <p style="margin:0 0 0.9rem; color:var(--muted);">Gestión diaria de asistencia, notas y avisos para familias.</p>
+
+    <div class="top-meta">
+      <span class="date-chip" id="todayDate"></span>
+      <span id="syncBadge" class="sync-badge loading">Sincronizando…</span>
+    </div>
+
+    <div class="role-banner" id="roleBanner"></div>
+
+    <section class="metrics">
+      <div class="metric-card"><span>Presentes hoy</span><strong id="mPresentes">0</strong></div>
+      <div class="metric-card"><span>Ausentes</span><strong id="mAusentes">0</strong></div>
+      <div class="metric-card"><span>Promedio curso</span><strong id="mPromedio">0.0</strong></div>
+      <div class="metric-card"><span>Comunicados</span><strong id="mComunicados">0</strong></div>
+    </section>
+
+    <section class="panel active" id="panel-attendance">
+      <div class="card">
+        <div class="toolbar">
+          <button class="btn" id="btnTodosPresentes" type="button">Todos presentes</button>
+          <button class="btn primary" id="btnGuardarAsistencia" type="button">Guardar asistencia</button>
+        </div>
+        <div id="attendanceList"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-grades">
+      <div class="card">
+        <div class="toolbar">
+          <button class="btn primary" id="btnGuardarNotas" type="button">Guardar calificaciones</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Alumno/a</th>
+              <th>Eval. 1</th>
+              <th>Eval. 2</th>
+              <th>Eval. 3</th>
+              <th>Promedio</th>
+            </tr>
+          </thead>
+          <tbody id="gradesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-notices">
+      <div class="card">
+        <form class="notice-form" id="noticeForm">
+          <input id="noticeTitle" type="text" placeholder="Título del comunicado" required />
+          <textarea id="noticeBody" rows="3" placeholder="Mensaje para las familias..." required></textarea>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="btn primary" type="submit">Publicar comunicado</button>
+          </div>
+        </form>
+        <div id="noticeList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./firebase-config.js"></script>
+  <script>
+    const STORAGE_KEY = 'aulaclara_panel_v1';
+    const SESSION_KEY = 'aulaclara_session';
+
+    function normalizeRole(rawRole) {
+      const clean = String(rawRole || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      if (['docente', 'direccion', 'familia'].includes(clean)) return clean;
+      return 'docente';
+    }
+
+    function getSession() {
+      try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const session = getSession();
+    let role = normalizeRole(session?.role || (params.get('view') === 'readonly' ? 'familia' : 'docente'));
+    let userName = session?.name || (role === 'familia' ? 'Familia Demo' : 'Prof. Laura Gómez');
+    let isReadOnly = role === 'direccion' || role === 'familia';
+
+    function applySessionUI() {
+      const footer = document.getElementById('sidebarFooter');
+      const roleLabels = {
+        docente: 'Docente · Nivel Secundario',
+        direccion: 'Dirección · Vista institucional',
+        familia: 'Familia · Solo lectura'
+      };
+      if (footer) {
+        footer.innerHTML = `<strong>${userName}</strong>${roleLabels[role] || 'Acceso demo'}<div class="session-actions"><a href="./index.html">Sitio público</a><button type="button" id="btnLogout">Salir</button></div>`;
+      }
+
+      const banner = document.getElementById('roleBanner');
+      if (banner) {
+        if (role === 'direccion') {
+          banner.textContent = 'Modo Dirección: podés consultar asistencia, promedios y comunicados; la edición está bloqueada.';
+          banner.classList.add('show');
+        } else if (role === 'familia') {
+          banner.textContent = 'Modo Familia: vista de seguimiento en solo lectura.';
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
+        }
+      }
+
+      const lockMsg = isReadOnly ? 'Tu rol es solo lectura' : '';
+      ['btnTodosPresentes', 'btnGuardarAsistencia', 'btnGuardarNotas'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.disabled = isReadOnly;
+        el.title = lockMsg;
+      });
+
+      const noticeForm = document.getElementById('noticeForm');
+      if (noticeForm) noticeForm.style.display = isReadOnly ? 'none' : 'grid';
+    }
+
+    const defaultData = {
+      '3b': {
+        name: '3.º Año "B"',
+        students: [
+          { id: 1, name: 'Alvarez, Sofía', status: 'presente', grades: [8, 9, 8] },
+          { id: 2, name: 'Benítez, Tomás', status: 'presente', grades: [7, 6, 7] },
+          { id: 3, name: 'Cáceres, Valentín', status: 'ausente', grades: [5, 6, 5] },
+          { id: 4, name: 'Díaz, Martina', status: 'presente', grades: [9, 10, 9] },
+          { id: 5, name: 'Fernández, Lucas', status: 'tarde', grades: [6, 7, 8] }
+        ],
+        notices: [
+          {
+            title: 'Trabajo Práctico N.º 4',
+            body: 'Recordamos que el martes se entrega el TP de funciones lineales en hoja aparte.',
+            date: 'Hace 2 días',
+            reads: '4 / 5 familias'
+          }
+        ]
+      },
+      '4a': {
+        name: '4.º Año "A"',
+        students: [
+          { id: 101, name: 'Gómez, Camila', status: 'presente', grades: [9, 8, 9] },
+          { id: 102, name: 'López, Mateo', status: 'presente', grades: [6, 5, 6] },
+          { id: 103, name: 'Mendoza, Julieta', status: 'presente', grades: [10, 9, 10] },
+          { id: 104, name: 'Ruiz, Joaquín', status: 'tarde', grades: [7, 8, 7] }
+        ],
+        notices: [
+          {
+            title: 'Reunión de familias',
+            body: 'El próximo jueves a las 18:30 hs realizaremos la reunión trimestral en el aula.',
+            date: 'Ayer',
+            reads: '3 / 4 familias'
+          }
+        ]
+      }
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : defaultData;
+      } catch {
+        return defaultData;
+      }
+    }
+
+    let state = loadState();
+    let currentCourse = '3b';
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function setSyncStatus(mode, text) {
+      const badge = document.getElementById('syncBadge');
+      if (!badge) return;
+      badge.className = `sync-badge ${mode === 'ok' ? '' : mode}`.trim();
+      badge.textContent = text;
+    }
+
+    function calcAverage(grades) {
+      const sum = grades.reduce((acc, g) => acc + Number(g || 0), 0);
+      return (sum / Math.max(grades.length, 1)).toFixed(1);
+    }
+
+    function normalizeStudent(student, idx) {
+      const s = student && typeof student === 'object' ? student : {};
+      const rawGrades = Array.isArray(s.grades)
+        ? s.grades
+        : Array.isArray(s.notas)
+          ? s.notas
+          : [0, 0, 0];
+
+      return {
+        id: s.id ?? idx + 1,
+        name: s.name || s.nombre || `Alumno/a ${idx + 1}`,
+        status: ['presente', 'tarde', 'ausente'].includes(s.status)
+          ? s.status
+          : ['presente', 'tarde', 'ausente'].includes(s.estado)
+            ? s.estado
+            : 'presente',
+        grades: [
+          Number(rawGrades[0] ?? 0),
+          Number(rawGrades[1] ?? 0),
+          Number(rawGrades[2] ?? 0)
+        ]
+      };
+    }
+
+    function renderMetrics() {
+      const course = state[currentCourse];
+      if (!course) return;
+      const students = (course.students || []).map(normalizeStudent);
+
+      if (!students.length) {
+        document.getElementById('mPresentes').textContent = 0;
+        document.getElementById('mAusentes').textContent = 0;
+        document.getElementById('mPromedio').textContent = '-';
+        document.getElementById('mComunicados').textContent = (course.notices || []).length;
+        return;
+      }
+
+      const presentes = students.filter(s => s.status === 'presente' || s.status === 'tarde').length;
+      const ausentes = students.filter(s => s.status === 'ausente').length;
+      const avgSum = students.reduce((acc, s) => acc + parseFloat(calcAverage(s.grades)), 0);
+
+      document.getElementById('mPresentes').textContent = presentes;
+      document.getElementById('mAusentes').textContent = ausentes;
+      document.getElementById('mPromedio').textContent = (avgSum / students.length).toFixed(1);
+      document.getElementById('mComunicados').textContent = (course.notices || []).length;
+    }
+
+    function renderAttendance() {
+      const container = document.getElementById('attendanceList');
+      const course = state[currentCourse];
+      course.students = (course.students || []).map(normalizeStudent);
+      container.innerHTML = '';
+
+      course.students.forEach((student) => {
+        const row = document.createElement('div');
+        row.className = 'student-row';
+        row.innerHTML = `<span class="student-name">${student.name}</span><div class="status-group">${['presente', 'tarde', 'ausente'].map(st => `<button class="status-btn ${st} ${student.status === st ? 'active' : ''}" data-id="${student.id}" data-status="${st}" ${isReadOnly ? 'disabled' : ''}>${st.charAt(0).toUpperCase() + st.slice(1)}</button>`).join('')}</div>`;
+        container.appendChild(row);
+      });
+
+      if (!isReadOnly) {
+        container.querySelectorAll('.status-btn').forEach(btn => btn.addEventListener('click', () => {
+          const student = course.students.find(s => String(s.id) === String(btn.dataset.id));
+          if (student) {
+            student.status = btn.dataset.status;
+            renderAttendance();
+            renderMetrics();
+          }
+        }));
+      }
+    }
+
+    function renderGrades() {
+      const tbody = document.getElementById('gradesBody');
+      const course = state[currentCourse];
+      course.students = (course.students || []).map(normalizeStudent);
+      tbody.innerHTML = '';
+
+      course.students.forEach((student) => {
+        const avg = parseFloat(calcAverage(student.grades));
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><strong>${student.name}</strong></td>${[0, 1, 2].map(idx => `<td><input class="grade-input" type="number" min="1" max="10" step="0.5" value="${student.grades[idx] ?? 0}" data-id="${student.id}" data-idx="${idx}" ${isReadOnly ? 'readonly' : ''} /></td>`).join('')}<td><span class="avg-badge ${avg < 6 ? 'low' : ''}">${avg.toFixed(1)}</span></td>`;
+        tbody.appendChild(tr);
+      });
+
+      if (!isReadOnly) {
+        tbody.querySelectorAll('.grade-input').forEach(input => input.addEventListener('input', () => {
+          const student = course.students.find(s => String(s.id) === String(input.dataset.id));
+          if (!student) return;
+          student.grades[Number(input.dataset.idx)] = Math.max(1, Math.min(10, Number(input.value) || 0));
+          const avg = parseFloat(calcAverage(student.grades));
+          const badge = input.closest('tr').querySelector('.avg-badge');
+          badge.textContent = avg.toFixed(1);
+          badge.classList.toggle('low', avg < 6);
+          renderMetrics();
+        }));
+      }
+    }
+
+    function renderNotices() {
+      const list = document.getElementById('noticeList');
+      const course = state[currentCourse];
+      course.notices = Array.isArray(course.notices) ? course.notices : [];
+      list.innerHTML = '';
+
+      course.notices.forEach(notice => {
+        const card = document.createElement('article');
+        card.className = 'notice-card';
+        card.innerHTML = `<strong>${notice.title || 'Sin título'}</strong><p style="margin-top:0.35rem; font-size:0.93rem;">${notice.body || ''}</p><div class="notice-meta"><span>${notice.date || 'Reciente'}</span><span class="read-pill">✓ Leído por ${notice.reads || '0 familias'}</span></div>`;
+        list.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      if (!state[currentCourse]) currentCourse = Object.keys(state)[0];
+      document.getElementById('courseSelect').value = currentCourse;
+      document.getElementById('courseTitle').textContent = state[currentCourse].name;
+      renderMetrics();
+      renderAttendance();
+      renderGrades();
+      renderNotices();
+    }
+
+    async function syncFromBackend() {
+      if (!window.AulaClaraFB) {
+        setSyncStatus('error', 'Modo local (sin Firebase)');
+        return;
+      }
+      setSyncStatus('loading', 'Sincronizando…');
+      try {
+        const { profile } = await window.AulaClaraFB.getActiveSession();
+        if (profile?.rol) {
+          role = normalizeRole(profile.rol);
+          userName = profile.nombre || userName;
+          isReadOnly = role === 'direccion' || role === 'familia';
+          applySessionUI();
+        }
+        const { state: remoteState, source } = await window.AulaClaraFB.loadPanelState(defaultData);
+        if (remoteState && Object.keys(remoteState).length > 0) {
+          state = remoteState;
+          document.getElementById('courseSelect').innerHTML = Object.entries(state)
+            .map(([code, c]) => `<option value="${code}">${c.name}</option>`)
+            .join('');
+          if (!state[currentCourse]) currentCourse = Object.keys(state)[0];
+          renderAll();
+          setSyncStatus(source === 'firebase' ? 'ok' : 'error', source === 'firebase' ? 'Sincronizado' : 'Caché local');
+        } else {
+          setSyncStatus('ok', 'Sin cursos cargados');
+        }
+      } catch (err) {
+        console.error('Error sincronizando:', err);
+        setSyncStatus('error', 'Error de conexión');
+        showToast('No se pudo conectar con Firestore');
+      }
+    }
+
+    async function persistCurrentCourse(successMsg) {
+      if (isReadOnly || role !== 'docente') {
+        showToast('Acción restringida: tu rol es solo lectura');
+        return;
+      }
+      setSyncStatus('loading', 'Guardando…');
+      try {
+        const res = await window.AulaClaraFB.saveCourseState(currentCourse, state[currentCourse], state);
+        if (res?.persisted === 'firebase') {
+          setSyncStatus('ok', 'Guardado en Firestore');
+          showToast(successMsg);
+        } else {
+          setSyncStatus('error', 'Sin permiso o sin red');
+          showToast('No se pudo guardar en Firestore');
+        }
+      } catch (err) {
+        setSyncStatus('error', 'Error al guardar');
+        showToast(err?.code === 'permission-denied' ? 'Permiso denegado por las reglas de Firestore' : 'Error al guardar cambios');
+      }
+    }
+
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('es-AR', {
+      weekday: 'long', day: 'numeric', month: 'long'
+    });
+
+    document.getElementById('courseSelect').addEventListener('change', (e) => {
+      currentCourse = e.target.value;
+      renderAll();
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`panel-${btn.dataset.panel}`).classList.add('active');
+    }));
+
+    document.getElementById('btnTodosPresentes').addEventListener('click', () => {
+      if (isReadOnly || role !== 'docente') {
+        showToast('Acción restringida: tu rol es solo lectura');
+        return;
+      }
+      state[currentCourse].students.forEach(s => s.status = 'presente');
+      renderAttendance();
+      renderMetrics();
+      showToast('Todos marcados como presentes');
+    });
+
+    document.getElementById('btnGuardarAsistencia').addEventListener('click', () => {
+      persistCurrentCourse('Asistencia guardada en Firestore');
+    });
+
+    document.getElementById('btnGuardarNotas').addEventListener('click', () => {
+      persistCurrentCourse('Calificaciones guardadas en Firestore');
+    });
+
+    document.getElementById('noticeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isReadOnly || role !== 'docente') {
+        showToast('Acción restringida: tu rol es solo lectura');
+        return;
+      }
+      const title = document.getElementById('noticeTitle').value.trim();
+      const body = document.getElementById('noticeBody').value.trim();
+      const courseData = state[currentCourse];
+      const backup = [...(courseData.notices || [])];
+
+      courseData.notices.unshift({
+        title,
+        body,
+        date: 'Recién publicado',
+        reads: `0 / ${courseData.students.length} familias`
+      });
+
+      setSyncStatus('loading', 'Guardando…');
+      try {
+        const res = await window.AulaClaraFB.saveCourseState(currentCourse, courseData, state);
+        if (res?.persisted === 'firebase') {
+          e.target.reset();
+          renderNotices();
+          renderMetrics();
+          setSyncStatus('ok', 'Guardado en Firestore');
+          showToast('Comunicado publicado en Firestore');
+        } else {
+          courseData.notices = backup;
+          setSyncStatus('error', 'Sin permiso o sin red');
+          showToast('No se pudo publicar el comunicado');
+        }
+      } catch (err) {
+        courseData.notices = backup;
+        setSyncStatus('error', 'Error al guardar');
+        showToast(err?.code === 'permission-denied' ? 'Permiso denegado por las reglas de Firestore' : 'Error al publicar comunicado');
+      }
+    });
+
+    document.addEventListener('click', async (e) => {
+      if (e.target && e.target.id === 'btnLogout') {
+        await window.AulaClaraFB?.signOut();
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(STORAGE_KEY);
+        window.location.href = './index.html';
+      }
+    });
+
+    applySessionUI();
+    renderAll();
+    syncFromBackend();
+  </script>
+</body>
+</html>

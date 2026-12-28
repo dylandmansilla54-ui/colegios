@@ -182,6 +182,9 @@
       if (code.includes('auth/user-disabled')) {
         return 'Esta cuenta fue deshabilitada. Contactá a administración.';
       }
+      if (code.includes('sin sesión activa')) {
+        return 'No se pudo confirmar tu sesión activa. Intentá nuevamente.';
+      }
       return 'No se pudo iniciar sesión. Intentá nuevamente en unos instantes.';
     }
 
@@ -225,11 +228,21 @@
 
       try {
         const res = await window.AulaClaraFB.signInWithEmail(email, password);
-        const uid = res?.user?.uid;
-        if (!uid) throw new Error('Sin sesión activa');
-
         const sessionInfo = await window.AulaClaraFB.getActiveSession?.();
-        const role = normalizeRole(sessionInfo?.profile?.rol);
+
+        const uid =
+          res?.user?.uid ||
+          res?.uid ||
+          sessionInfo?.user?.uid ||
+          sessionInfo?.uid ||
+          null;
+
+        if (!uid) {
+          throw new Error('Sin sesión activa');
+        }
+
+        const profile = sessionInfo?.profile || res?.profile || {};
+        const role = normalizeRole(profile?.rol || profile?.role || res?.role);
 
         if (!role) {
           await window.AulaClaraFB.signOut?.();
@@ -242,8 +255,8 @@
           mode: 'firebase',
           uid,
           role,
-          name: sessionInfo.profile.nombre || email,
-          cursoId: sessionInfo.profile.cursoId || null,
+          name: profile?.nombre || profile?.name || email,
+          cursoId: profile?.cursoId || null,
           loggedAt: Date.now()
         }));
         localStorage.removeItem(STORAGE_KEY);

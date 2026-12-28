@@ -1,89 +1,534 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Familias — AulaClara</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="./firebase-config.js"></script>
   <style>
-    :root { --bg: #F9F8F6; --surface: #FFFFFF; --primary: #1B3B36; --primary-light: #28524B; --accent: #E07A5F; --accent-hover: #CC664B; --ok: #1B6B50; --ok-bg: #E6F4EF; --warn: #B86B11; --warn-bg: #FEF4E6; --err: #B83A2D; --err-bg: #FCECE9; --text: #1F2421; --muted: #5C6660; --border: #E6E2DA; --radius: 16px; --shadow-sm: 0 4px 20px rgba(27, 59, 54, 0.05); }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh; }
-    h1, h2, h3 { font-family: 'Fraunces', serif; color: var(--primary); font-weight: 600; }
-    .container { width: min(980px, 92%); margin: 0 auto; }
-    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(249, 248, 246, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
-    .topbar-inner { display: flex; justify-content: space-between; align-items: center; padding: 0.95rem 0; gap: 1rem; flex-wrap: wrap; }
-    .logo { font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 600; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-    .logo-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; }
-    .topbar-actions { display: flex; align-items: center; gap: 0.75rem; font-size: 0.88rem; }
-    .link-btn { background: none; border: none; color: var(--muted); font-family: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
-    .link-btn:hover { color: var(--primary); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.62rem 1.15rem; border-radius: 999px; border: none; font-family: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-ok { background: var(--ok-bg); color: var(--ok); }
-    .btn-wa { background: #25D366; color: #fff; }
-    .hero-card { margin: 2rem 0 1.5rem; background: var(--primary); color: #fff; border-radius: 20px; padding: 1.75rem 2rem; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
-    .hero-card h1 { color: #fff; font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 0.25rem; }
-    .hero-card p { color: #CFE0DB; font-size: 0.92rem; }
-    .student-selector { display: flex; flex-direction: column; gap: 0.35rem; min-width: 220px; }
-    .student-selector label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #CFE0DB; }
-    .student-selector select { padding: 0.65rem 0.85rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: var(--primary-light); color: #fff; font-family: inherit; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
-    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem 1.35rem; box-shadow: var(--shadow-sm); }
-    .metric-card span { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.2rem; }
-    .metric-card strong { font-size: 1.6rem; color: var(--primary); font-variant-numeric: tabular-nums; }
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
-    .tab-btn { background: var(--surface); border: 1.5px solid var(--border); color: var(--muted); padding: 0.6rem 1.25rem; border-radius: 999px; font-family: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
-    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); margin-bottom: 3rem; }
-    .panel.active { display: block; }
-    .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    .notice-stack { display: grid; gap: 0.9rem; }
-    .notice-item { border: 1px solid var(--border); border-radius: 14px; padding: 1.15rem 1.25rem; background: var(--bg); display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
-    .notice-meta { font-size: 0.8rem; color: var(--muted); margin-top: 0.45rem; }
-    .attendance-grid { display: grid; gap: 0.65rem; }
-    .att-row { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 12px; font-size: 0.93rem; }
-    .pill { padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-transform: capitalize; }
-    .pill.presente { background: var(--ok-bg); color: var(--ok); }
-    .pill.tarde { background: var(--warn-bg); color: var(--warn); }
-    .pill.ausente { background: var(--err-bg); color: var(--err); }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 520px; }
-    th, td { padding: 0.8rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-    th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .avg-badge { display: inline-block; min-width: 48px; text-align: center; padding: 0.25rem 0.65rem; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--ok-bg); color: var(--ok); }
-    .avg-badge.low { background: var(--err-bg); color: var(--err); }
-    .print-header, .print-signatures, .print-footer-note { display: none; }
-    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--primary); color: #fff; padding: 0.75rem 1.2rem; border-radius: 12px; font-size: 0.9rem; font-weight: 600; opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.2s ease; }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    @media (max-width: 760px) { .metrics { grid-template-columns: 1fr; } }
+    :root {
+      --bg: #F9F8F6;
+      --surface: #FFFFFF;
+      --primary: #1B3B36;
+      --primary-light: #28524B;
+      --accent: #E07A5F;
+      --accent-hover: #CC664B;
+      --ok: #1B6B50;
+      --ok-bg: #E6F4EF;
+      --warn: #B86B11;
+      --warn-bg: #FEF4E6;
+      --err: #B83A2D;
+      --err-bg: #FCECE9;
+      --text: #1F2421;
+      --muted: #5C6660;
+      --border: #E6E2DA;
+      --radius: 16px;
+      --shadow-sm: 0 4px 20px rgba(27, 59, 54, 0.05);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: 'Fraunces', serif;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .container {
+      width: min(1320px, 96vw);
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(249, 248, 246, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.95rem 0;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-family: 'Fraunces', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .link-btn:hover {
+      color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.62rem 1.15rem;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .btn-wa {
+      background: #25D366;
+      color: #fff;
+    }
+
+    .hero-card {
+      margin: 1.75rem 0 1.5rem;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 20px;
+      padding: clamp(1.4rem, 2.5vw, 2rem) clamp(1.5rem, 3vw, 2.4rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-card h1 {
+      color: #fff;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-card p {
+      color: #CFE0DB;
+      font-size: 0.92rem;
+    }
+
+    .student-selector {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 240px;
+    }
+
+    .student-selector label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #CFE0DB;
+    }
+
+    .student-selector select {
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: var(--primary-light);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-card span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-card strong {
+      font-size: 1.6rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      padding: 0.6rem 1.25rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(1.25rem, 2.5vw, 1.85rem);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 3rem;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .notice-stack {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .notice-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .notice-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+    }
+
+    .attendance-grid {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .att-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.93rem;
+    }
+
+    .pill {
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .pill.presente {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .pill.tarde {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .pill.ausente {
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th,
+    td {
+      padding: 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .avg-badge {
+      display: inline-block;
+      min-width: 48px;
+      text-align: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .avg-badge.low {
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .print-header,
+    .print-signatures,
+    .print-footer-note {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.75rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 760px) {
+      .container {
+        width: 95vw;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media print {
-      body { background: #FFFFFF !important; color: #1F2421 !important; }
-      .topbar, .hero-card, .metrics, .tabs, .toast, #btnPrintBulletin, #panel-comunicados, #panel-asistencias { display: none !important; }
-      .container { width: 100% !important; margin: 0 !important; }
-      #panel-notas { display: block !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
-      .print-header { display: block !important; border-bottom: 2px solid #1B3B36; padding-bottom: 0.75rem; margin-bottom: 1.25rem; }
-      .print-eyebrow { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: #5C6660; margin-bottom: 0.25rem; }
-      .print-header h3 { font-size: 1.6rem; color: #1B3B36; }
-      .table-wrap { overflow: visible !important; }
-      table { min-width: 0 !important; }
-      .avg-badge { border: 1px solid #1B6B50; }
-      .print-signatures { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 4rem; padding-top: 1rem; break-inside: avoid; }
-      .sig-box { text-align: center; }
-      .sig-line { border-top: 1.5px solid #1B3B36; margin-bottom: 0.5rem; height: 1px; }
-      .sig-role { font-size: 0.88rem; font-weight: 700; color: #1B3B36; }
-      .sig-sub { font-size: 0.76rem; color: #5C6660; margin-top: 0.1rem; }
-      .print-footer-note { display: block !important; margin-top: 2.5rem; padding-top: 0.75rem; border-top: 1px solid #E6E2DA; font-size: 0.75rem; color: #5C6660; text-align: center; }
+      body {
+        background: #FFFFFF !important;
+        color: #1F2421 !important;
+      }
+
+      .topbar,
+      .hero-card,
+      .metrics,
+      .tabs,
+      .toast,
+      #btnPrintBulletin,
+      #panel-comunicados,
+      #panel-asistencias {
+        display: none !important;
+      }
+
+      .container {
+        width: 100% !important;
+        margin: 0 !important;
+      }
+
+      #panel-notas {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .print-header {
+        display: block !important;
+        border-bottom: 2px solid #1B3B36;
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .print-eyebrow {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #5C6660;
+        margin-bottom: 0.25rem;
+      }
+
+      .print-header h3 {
+        font-size: 1.6rem;
+        color: #1B3B36;
+      }
+
+      .table-wrap {
+        overflow: visible !important;
+      }
+
+      table {
+        min-width: 0 !important;
+      }
+
+      .avg-badge {
+        border: 1px solid #1B6B50;
+      }
+
+      .print-signatures {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin-top: 4rem;
+        padding-top: 1rem;
+        break-inside: avoid;
+      }
+
+      .sig-box {
+        text-align: center;
+      }
+
+      .sig-line {
+        border-top: 1.5px solid #1B3B36;
+        margin-bottom: 0.5rem;
+        height: 1px;
+      }
+
+      .sig-role {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #1B3B36;
+      }
+
+      .sig-sub {
+        font-size: 0.76rem;
+        color: #5C6660;
+        margin-top: 0.1rem;
+      }
+
+      .print-footer-note {
+        display: block !important;
+        margin-top: 2.5rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid #E6E2DA;
+        font-size: 0.75rem;
+        color: #5C6660;
+        text-align: center;
+      }
     }
   </style>
 </head>
+
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
@@ -92,17 +537,25 @@
         <span id="sessionLabel" style="color: var(--muted); font-weight: 600;">Familia</span>
         <a href="./index.html" class="link-btn">Sitio público</a>
         <button type="button" class="link-btn" id="btnLogout">Salir</button>
-        <a id="waSecretaria" href="https://wa.me/5491100000000?text=Hola%2C%20consulta%20a%20secretar%C3%ADa%20de%20AulaClara" target="_blank" rel="noopener" class="btn btn-wa">Secretaría WhatsApp</a>
+        <a id="waSecretaria"
+          href="https://wa.me/5491100000000?text=Hola%2C%20consulta%20a%20secretar%C3%ADa%20de%20AulaClara"
+          target="_blank" rel="noopener" class="btn btn-wa">Secretaría WhatsApp</a>
       </div>
     </div>
   </header>
 
   <main class="container">
     <section class="hero-card">
-      <div><h1 id="studentName">Alvarez, Sofía</h1><p id="studentCourse">3.º Año "B" · Turno Mañana</p></div>
+      <div>
+        <h1 id="studentName">Alvarez, Sofía</h1>
+        <p id="studentCourse">3.º Año "B" · Turno Mañana</p>
+      </div>
       <div class="student-selector">
         <label for="studentSelect">Estudiante</label>
-        <select id="studentSelect"><option value="3b:1">Alvarez, Sofía (3.º "B")</option><option value="4a:101">Gómez, Camila (4.º "A")</option></select>
+        <select id="studentSelect">
+          <option value="3b:1">Alvarez, Sofía (3.º "B")</option>
+          <option value="4a:101">Gómez, Camila (4.º "A")</option>
+        </select>
       </div>
     </section>
 
@@ -118,17 +571,55 @@
       <button class="tab-btn" data-tab="notas">Calificaciones</button>
     </div>
 
-    <section class="panel active" id="panel-comunicados"><h2 style="font-size:1.3rem; margin-bottom:1rem;">Comunicados del curso</h2><div class="notice-stack" id="noticesContainer"></div></section>
-    <section class="panel" id="panel-asistencias"><h2 style="font-size:1.3rem; margin-bottom:1rem;">Registro reciente de asistencia</h2><div class="attendance-grid" id="attendanceContainer"></div></section>
+    <section class="panel active" id="panel-comunicados">
+      <h2 style="font-size:1.3rem; margin-bottom:1rem;">Comunicados del curso</h2>
+      <div class="notice-stack" id="noticesContainer"></div>
+    </section>
+    <section class="panel" id="panel-asistencias">
+      <h2 style="font-size:1.3rem; margin-bottom:1rem;">Registro reciente de asistencia</h2>
+      <div class="attendance-grid" id="attendanceContainer"></div>
+    </section>
 
     <section class="panel" id="panel-notas">
-      <div class="panel-top"><h2 style="font-size:1.3rem; margin:0;">Calificaciones y boletín parcial</h2><button type="button" class="btn btn-primary" id="btnPrintBulletin">Descargar / Imprimir boletín</button></div>
-      <div class="print-header" id="printHeader"><p class="print-eyebrow">Boletín parcial · Ciclo lectivo 2026</p><h3 id="printStudentName">Alvarez, Sofía</h3><p id="printStudentMeta">3.º Año "B" · Turno Mañana</p></div>
-      <div class="table-wrap"><table><thead><tr><th>Espacio / Materia</th><th>Parcial 1</th><th>TP / Parcial 2</th><th>Integrador</th><th>Promedio</th></tr></thead><tbody id="gradesContainer"></tbody></table></div>
+      <div class="panel-top">
+        <h2 style="font-size:1.3rem; margin:0;">Calificaciones y boletín parcial</h2><button type="button"
+          class="btn btn-primary" id="btnPrintBulletin">Descargar / Imprimir boletín</button>
+      </div>
+      <div class="print-header" id="printHeader">
+        <p class="print-eyebrow">Boletín parcial · Ciclo lectivo 2026</p>
+        <h3 id="printStudentName">Alvarez, Sofía</h3>
+        <p id="printStudentMeta">3.º Año "B" · Turno Mañana</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Espacio / Materia</th>
+              <th>Parcial 1</th>
+              <th>TP / Parcial 2</th>
+              <th>Integrador</th>
+              <th>Promedio</th>
+            </tr>
+          </thead>
+          <tbody id="gradesContainer"></tbody>
+        </table>
+      </div>
       <div class="print-signatures">
-        <div class="sig-box"><div class="sig-line"></div><p class="sig-role">Preceptoría</p><p class="sig-sub">Firma y aclaración</p></div>
-        <div class="sig-box"><div class="sig-line"></div><p class="sig-role">Dirección</p><p class="sig-sub">Firma y sello</p></div>
-        <div class="sig-box"><div class="sig-line"></div><p class="sig-role">Familia / Tutor</p><p class="sig-sub">Notificación y fecha</p></div>
+        <div class="sig-box">
+          <div class="sig-line"></div>
+          <p class="sig-role">Preceptoría</p>
+          <p class="sig-sub">Firma y aclaración</p>
+        </div>
+        <div class="sig-box">
+          <div class="sig-line"></div>
+          <p class="sig-role">Dirección</p>
+          <p class="sig-sub">Firma y sello</p>
+        </div>
+        <div class="sig-box">
+          <div class="sig-line"></div>
+          <p class="sig-role">Familia / Tutor</p>
+          <p class="sig-sub">Notificación y fecha</p>
+        </div>
       </div>
       <p class="print-footer-note" id="printFooterNote">Documento generado desde AulaClara · Ciclo lectivo 2026</p>
     </section>
@@ -239,4 +730,5 @@
     syncFamilyFromBackend();
   </script>
 </body>
+
 </html>

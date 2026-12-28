@@ -228,7 +228,14 @@
 
       try {
         const res = await window.AulaClaraFB.signInWithEmail(email, password);
-        const sessionInfo = await window.AulaClaraFB.getActiveSession?.();
+
+        if (res?.error) {
+          throw res.error;
+        }
+
+        const sessionInfo = !res?.profile
+          ? await window.AulaClaraFB.getActiveSession?.()
+          : null;
 
         const uid =
           res?.user?.uid ||
@@ -241,7 +248,7 @@
           throw new Error('Sin sesión activa');
         }
 
-        const profile = sessionInfo?.profile || res?.profile || {};
+        const profile = res?.profile || sessionInfo?.profile || {};
         const role = normalizeRole(profile?.rol || profile?.role || res?.role);
 
         if (!role) {

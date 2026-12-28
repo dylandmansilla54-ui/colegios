@@ -3,509 +3,245 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AulaClara — Sistema web para colegios</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js"></script>
+  <title>AulaClara — Acceso institucional</title>
   <style>
     :root {
-      --bg: #F9F8F6;
-      --surface: #FFFFFF;
-      --primary: #1B3B36;
-      --primary-light: #28524B;
-      --accent: #E07A5F;
-      --accent-hover: #CC664B;
-      --text: #1F2421;
-      --muted: #5C6660;
-      --border: #E6E2DA;
-      --radius: 16px;
-      --shadow-sm: 0 4px 20px rgba(27, 59, 54, 0.06);
-      --shadow-lg: 0 20px 45px rgba(27, 59, 54, 0.12);
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --ink: #172521;
+      --muted: #5a6b65;
+      --brand: #16332b;
+      --accent: #e06d53;
+      --border: #dfe6e3;
+      --err-bg: #ffebee;
+      --err: #b71c1c;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
     }
-
-    h1, h2, h3 { font-family: 'Fraunces', serif; color: var(--primary); line-height: 1.15; font-weight: 600; }
-    a { text-decoration: none; color: inherit; }
-    .container { width: min(1140px, 92%); margin: 0 auto; }
-
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(249, 248, 246, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      display: grid;
+      gap: 1rem;
     }
-
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; gap: 1rem; }
-    .logo { font-family: 'Fraunces', serif; font-size: 1.45rem; font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; }
-    .logo-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; display: inline-block; }
-
-    .nav-links { display: flex; align-items: center; gap: 1.5rem; font-size: 0.95rem; font-weight: 500; color: var(--muted); }
-    .nav-links a:hover, .nav-links button.nav-link-btn:hover { color: var(--primary); }
-
-    .nav-link-btn { background: none; border: none; font: inherit; color: var(--muted); font-weight: 600; cursor: pointer; padding: 0; }
-
+    h1 { margin: 0; font-size: 1.5rem; color: var(--brand); }
+    p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    label { display: grid; gap: 0.35rem; font-size: 0.88rem; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+    }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.8rem 1.4rem;
-      border-radius: 999px;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--brand);
+      background: var(--brand);
+      color: #fff;
+      font: inherit;
       font-weight: 600;
-      font-size: 0.95rem;
       cursor: pointer;
-      border: none;
-      font-family: inherit;
-      transition: transform 0.15s ease, background-color 0.2s ease;
     }
-
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: transparent; color: var(--primary); border: 1.5px solid var(--border); }
-    .btn-secondary:hover { border-color: var(--primary); }
-    .btn-sm { padding: 0.55rem 1.1rem; font-size: 0.88rem; }
-
-    .hero { padding: 4.5rem 0 5rem; }
-    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3.5rem; align-items: center; }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: #ECEAE3;
-      color: var(--primary);
-      padding: 0.35rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 1.25rem;
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
-
-    .hero h1 { font-size: clamp(2.4rem, 4.5vw, 3.6rem); margin-bottom: 1.2rem; }
-    .hero p { font-size: 1.1rem; color: var(--muted); margin-bottom: 2rem; max-width: 52ch; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
-
-    .mockup-wrap { position: relative; display: flex; justify-content: center; }
-    .mockup-desktop { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.4rem; width: 100%; box-shadow: var(--shadow-lg); }
-    .mockup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
-    .mockup-title { font-weight: 700; font-size: 0.95rem; color: var(--primary); }
-    .status-pill { background: #E6F4EF; color: #1B6B50; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 999px; }
-    .student-row { display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
-    .student-row:last-child { border-bottom: none; }
-    .tag-ok { color: #1B6B50; font-weight: 600; font-size: 0.8rem; }
-    .tag-warn { color: var(--accent); font-weight: 600; font-size: 0.8rem; }
-
-    .mockup-float { position: absolute; bottom: -24px; left: -20px; background: var(--primary); color: #fff; padding: 1rem 1.2rem; border-radius: 14px; box-shadow: var(--shadow-lg); max-width: 240px; font-size: 0.84rem; }
-    .mockup-float strong { display: block; margin-bottom: 0.2rem; color: #F4D3C8; }
-
-    section { padding: 4.5rem 0; }
-    .section-head { text-align: center; max-width: 640px; margin: 0 auto 3rem; }
-    .section-head h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); margin-bottom: 0.75rem; }
-    .section-head p { color: var(--muted); font-size: 1.02rem; }
-
-    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; box-shadow: var(--shadow-sm); }
-    .card-old { font-size: 0.85rem; color: var(--muted); text-decoration: line-through; margin-bottom: 0.6rem; display: block; }
-    .card h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.12rem; margin-bottom: 0.5rem; color: var(--primary); }
-    .card p { font-size: 0.94rem; color: var(--muted); }
-
-    .roles-section { background: #F1EFEA; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    .tabs-nav { display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 2.2rem; flex-wrap: wrap; }
-    .tab-btn { background: transparent; border: 1.5px solid var(--border); color: var(--muted); padding: 0.65rem 1.4rem; border-radius: 999px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.2s ease; }
-    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-
-    .tab-panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem; box-shadow: var(--shadow-sm); grid-template-columns: 1.1fr 0.9fr; gap: 2.5rem; align-items: center; }
-    .tab-panel.active { display: grid; }
-    .tab-panel h3 { font-size: 1.7rem; margin-bottom: 0.8rem; }
-    .tab-list { list-style: none; margin-top: 1.2rem; display: grid; gap: 0.7rem; }
-    .tab-list li { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.95rem; color: var(--text); }
-    .check { color: var(--accent); font-weight: 700; }
-    .tab-visual { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; font-size: 0.9rem; }
-
-    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
-    .metric-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
-    .metric-box strong { display: block; font-size: 1.5rem; color: var(--primary); font-variant-numeric: tabular-nums; }
-
-    .modules-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-    .module-item { padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
-    .module-icon { width: 38px; height: 38px; border-radius: 10px; background: #ECEAE3; color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 1rem; }
-    .module-item h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.05rem; margin-bottom: 0.4rem; }
-    .module-item p { font-size: 0.9rem; color: var(--muted); }
-
-    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-    .step-num { font-family: 'Fraunces', serif; font-size: 2.2rem; color: var(--accent); margin-bottom: 0.4rem; display: block; }
-
-    .cta-box { background: var(--primary); color: #fff; border-radius: 24px; padding: 3.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
-    .cta-box h2 { color: #fff; font-size: clamp(1.9rem, 3vw, 2.5rem); margin-bottom: 1rem; }
-    .cta-box p { color: #D1DDD9; margin-bottom: 1.5rem; }
-
-    .demo-form { background: var(--surface); padding: 2rem; border-radius: var(--radius); color: var(--text); display: grid; gap: 1rem; }
-    .demo-form label { font-size: 0.85rem; font-weight: 600; color: var(--primary); display: block; margin-bottom: 0.3rem; }
-    .demo-form input { width: 100%; padding: 0.75rem 0.95rem; border-radius: 10px; border: 1.5px solid var(--border); font-family: inherit; font-size: 0.95rem; }
-    .demo-form input:focus { outline: none; border-color: var(--primary); }
-    .form-msg { font-size: 0.88rem; color: #1B6B50; font-weight: 600; display: none; }
-
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(27, 59, 54, 0.55); z-index: 400; align-items: center; justify-content: center; padding: 1rem; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; width: min(420px, 100%); box-shadow: var(--shadow-lg); }
-    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .modal-top h3 { font-size: 1.35rem; }
-    .modal-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--muted); }
-
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; background: var(--bg); padding: 0.3rem; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 1rem; }
-    .auth-tab-btn { background: transparent; border: none; border-radius: 9px; padding: 0.55rem 0.75rem; font-family: inherit; font-weight: 600; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
-    .auth-tab-btn.active { background: var(--primary); color: #fff; }
-    .auth-pane { display: none; }
-    .auth-pane.active { display: block; }
-
-    .modal-form { display: grid; gap: 0.95rem; }
-    .modal-form label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--primary); margin-bottom: 0.3rem; }
-    .modal-form select, .modal-form input { width: 100%; padding: 0.7rem 0.85rem; border-radius: 10px; border: 1.5px solid var(--border); font-family: inherit; font-size: 0.95rem; background: var(--surface); }
-    .modal-note { font-size: 0.8rem; color: var(--muted); }
-    .auth-error { color: #B83A2D; background: #FCECE9; border: 1px solid #F2C7C2; border-radius: 10px; padding: 0.6rem 0.75rem; font-size: 0.84rem; display: none; }
-    .auth-error.show { display: block; }
-
-    footer { text-align: center; padding: 2.5rem 0 3.5rem; color: var(--muted); font-size: 0.88rem; }
-    .wa-float { position: fixed; bottom: 24px; right: 24px; background: #25D366; color: #fff; padding: 0.8rem 1.25rem; border-radius: 999px; font-weight: 700; font-size: 0.92rem; box-shadow: 0 10px 25px rgba(37, 211, 102, 0.35); display: flex; align-items: center; gap: 0.5rem; z-index: 200; transition: transform 0.15s ease; }
-    .wa-float:hover { transform: translateY(-2px); }
-
-    @media (max-width: 900px) {
-      .hero-grid, .tab-panel.active, .cta-box { grid-template-columns: 1fr; }
-      .cards-3, .modules-grid, .steps-grid { grid-template-columns: 1fr; }
-      .nav-links a:not(.btn) { display: none; }
-      .mockup-float { position: static; margin-top: 1rem; max-width: 100%; }
-      .cta-box { padding: 2rem; }
+    .btn.secondary {
+      background: transparent;
+      color: var(--brand);
+      border-color: var(--border);
+    }
+    .error-box {
+      display: none;
+      background: var(--err-bg);
+      color: var(--err);
+      border: 1px solid #f2b8b5;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .error-box.show { display: block; }
+    .demo-group {
+      display: grid;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
     }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#" class="logo"><span class="logo-dot"></span>AulaClara</a>
-      <nav class="nav-links">
-        <a href="#beneficios">Beneficios</a>
-        <a href="#roles">Roles</a>
-        <a href="#modulos">Módulos</a>
-        <a href="#implementacion">Implementación</a>
-        <button type="button" class="nav-link-btn" id="openAccessModal">Acceso</button>
-        <a href="#contacto" class="btn btn-primary btn-sm">Pedir demo</a>
-      </nav>
+  <main class="card">
+    <div>
+      <h1>AulaClara</h1>
+      <p>Ingresá con tu cuenta institucional para continuar.</p>
     </div>
-  </header>
 
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <span class="badge">Plataforma web para colegios</span>
-        <h1>El colegio organizado, sin grupos de WhatsApp eternos.</h1>
-        <p>Asistencias, calificaciones, boletines y comunicados en una sola web rápida y simple para directivos, docentes y familias.</p>
-        <div class="hero-actions">
-          <a href="#contacto" class="btn btn-primary">Agendar una demo</a>
-          <button type="button" class="btn btn-secondary" id="openAccessHero">Probar panel demo</button>
-        </div>
-      </div>
+    <div class="error-box" id="errorBox" role="alert"></div>
 
-      <div class="mockup-wrap">
-        <div class="mockup-desktop">
-          <div class="mockup-header">
-            <span class="mockup-title">3.º Año "B" — Asistencia de hoy</span>
-            <span class="status-pill">Guardado</span>
-          </div>
-          <div class="student-row"><span>Alvarez, Sofía</span><span class="tag-ok">Presente</span></div>
-          <div class="student-row"><span>Benítez, Tomás</span><span class="tag-ok">Presente</span></div>
-          <div class="student-row"><span>Cáceres, Valentín</span><span class="tag-warn">Ausente — Aviso enviado</span></div>
-          <div class="student-row"><span>Díaz, Martina</span><span class="tag-ok">Presente</span></div>
-        </div>
-        <div class="mockup-float"><strong>Comunicado confirmado</strong>Leído por 28 de 30 familias de 3.º "B".</div>
-      </div>
+    <form id="loginForm" style="display:grid; gap:0.85rem;">
+      <label>
+        Correo institucional
+        <input id="emailInput" type="email" autocomplete="email" required />
+      </label>
+      <label>
+        Contraseña
+        <input id="passwordInput" type="password" autocomplete="current-password" required />
+      </label>
+      <button class="btn" id="btnLogin" type="submit">Iniciar sesión</button>
+    </form>
+
+    <div class="demo-group">
+      <button class="btn secondary" type="button" data-demo="docente">Demo Docente (local)</button>
+      <button class="btn secondary" type="button" data-demo="direccion">Demo Dirección (local)</button>
+      <button class="btn secondary" type="button" data-demo="familia">Demo Familia (local)</button>
     </div>
-  </section>
+  </main>
 
-  <section id="beneficios">
-    <div class="container">
-      <div class="section-head">
-        <h2>Menos planillas sueltas, más tiempo para lo escolar</h2>
-        <p>Diseñado para reemplazar los procesos lentos del día a día sin obligar a los docentes a aprender un sistema complejo.</p>
-      </div>
-      <div class="cards-3">
-        <div class="card"><span class="card-old">Planillas en papel y archivos perdidos</span><h3>Legajos y notas siempre al día</h3><p>Centralizá asistencias, calificaciones y observaciones por curso en un solo lugar accesible y seguro.</p></div>
-        <div class="card"><span class="card-old">Mensajes sueltos a cualquier hora</span><h3>Comunicados con lectura confirmada</h3><p>Enviá avisos a un curso completo o a una familia puntual y sabé exactamente quién ya leyó el mensaje.</p></div>
-        <div class="card"><span class="card-old">Horas armando cierres de trimestre</span><h3>Boletines listos en un clic</h3><p>Generá boletines digitales en PDF ordenados y listos para descargar o compartir desde cualquier dispositivo.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="roles" class="roles-section">
-    <div class="container">
-      <div class="section-head">
-        <h2>Pensado para cada persona del colegio</h2>
-        <p>Cada usuario ve exactamente lo que necesita, desde la computadora o el celular.</p>
-      </div>
-      <div class="tabs-nav" role="tablist">
-        <button class="tab-btn active" data-tab="direccion">Para Dirección</button>
-        <button class="tab-btn" data-tab="docentes">Para Docentes</button>
-        <button class="tab-btn" data-tab="familias">Para Familias</button>
-      </div>
-      <div class="tab-panel active" id="tab-direccion">
-        <div>
-          <h3>Visibilidad total en tiempo real</h3>
-          <p>Consultá el estado diario de la institución sin pedir reportes por correo ni cruzar hojas de cálculo.</p>
-          <ul class="tab-list">
-            <li><span class="check">✓</span> Panel de asistencia global por curso y turno.</li>
-            <li><span class="check">✓</span> Alertas tempranas ante inasistencias reiteradas.</li>
-            <li><span class="check">✓</span> Gestión simple de permisos, cursos y docentes.</li>
-          </ul>
-        </div>
-        <div class="tab-visual">
-          <strong>Resumen de hoy</strong>
-          <div class="metric-grid">
-            <div class="metric-box"><strong>94%</strong><span>Asistencia</span></div>
-            <div class="metric-box"><strong>12/12</strong><span>Cursos cargados</span></div>
-            <div class="metric-box"><strong>3</strong><span>Alertas</span></div>
-            <div class="metric-box"><strong>98%</strong><span>Avisos leídos</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="tab-panel" id="tab-docentes">
-        <div>
-          <h3>Pasar lista en 10 segundos desde el aula</h3>
-          <p>Una interfaz ágil y pensada para el celular para que la carga administrativa no robe minutos de clase.</p>
-          <ul class="tab-list">
-            <li><span class="check">✓</span> Toma de asistencia con un toque por alumno.</li>
-            <li><span class="check">✓</span> Carga rápida de notas parciales y finales.</li>
-            <li><span class="check">✓</span> Publicación de fechas de exámenes y entregas.</li>
-          </ul>
-        </div>
-        <div class="tab-visual">
-          <strong>Próximos vencimientos — Matemática</strong>
-          <p style="margin-top:0.8rem; color: var(--muted);">• Martes: Trabajo práctico N.º 4</p>
-          <p style="margin-top:0.4rem; color: var(--muted);">• Viernes: Evaluación integradora</p>
-          <p style="margin-top:0.4rem; color: var(--muted);">• 28/28 alumnos notificados</p>
-        </div>
-      </div>
-      <div class="tab-panel" id="tab-familias">
-        <div>
-          <h3>Información clara en el bolsillo</h3>
-          <p>Las familias siguen el día a día escolar sin perder avisos importantes entre cientos de mensajes.</p>
-          <ul class="tab-list">
-            <li><span class="check">✓</span> Historial de asistencias y calificaciones al instante.</li>
-            <li><span class="check">✓</span> Calendario unificado de actos, reuniones y exámenes.</li>
-            <li><span class="check">✓</span> Botón directo a secretaría por WhatsApp para trámites.</li>
-          </ul>
-        </div>
-        <div class="tab-visual">
-          <strong>Última novedad</strong>
-          <p style="margin-top:0.7rem;">"Reunión de familias de 3.º año el jueves a las 18:30 hs en el salón principal."</p>
-          <p style="margin-top:0.8rem; color: #1B6B50; font-weight: 600;">✓ Lectura confirmada</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="modulos">
-    <div class="container">
-      <div class="section-head">
-        <h2>Todo lo esencial, sin ruido</h2>
-        <p>Seis módulos claros que cubren la operación diaria del colegio desde el primer día.</p>
-      </div>
-      <div class="modules-grid">
-        <div class="module-item"><div class="module-icon">01</div><h3>Asistencia diaria</h3><p>Registro rápido por curso con alertas automáticas por faltas reiteradas.</p></div>
-        <div class="module-item"><div class="module-icon">02</div><h3>Libreta y boletines</h3><p>Notas organizadas por materia y generación de boletines en PDF.</p></div>
-        <div class="module-item"><div class="module-icon">03</div><h3>Comunicados segmentados</h3><p>Avisos por curso, división o alumno con confirmación de lectura.</p></div>
-        <div class="module-item"><div class="module-icon">04</div><h3>Calendario escolar</h3><p>Fechas clave de exámenes, entregas, actos y reuniones en un solo lugar.</p></div>
-        <div class="module-item"><div class="module-icon">05</div><h3>Roles y seguridad</h3><p>Accesos diferenciados para Dirección, Preceptoría, Docentes y Familias.</p></div>
-        <div class="module-item"><div class="module-icon">06</div><h3>Soporte acompañado</h3><p>Acompañamiento directo por WhatsApp para resolver cualquier duda al instante.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="implementacion">
-    <div class="container">
-      <div class="section-head">
-        <h2>Puesta en marcha sin frenar el colegio</h2>
-        <p>Cambiar de sistema no tiene por qué ser un dolor de cabeza.</p>
-      </div>
-      <div class="steps-grid">
-        <div><span class="step-num">01</span><h3>Cargamos tu estructura</h3><p style="color: var(--muted); margin-top: 0.4rem;">Configuramos cursos, materias y listas de alumnos (importamos tus archivos actuales).</p></div>
-        <div><span class="step-num">02</span><h3>Capacitación exprés</h3><p style="color: var(--muted); margin-top: 0.4rem;">Una reunión breve para que directivos, preceptores y docentes lo dominen en el día.</p></div>
-        <div><span class="step-num">03</span><h3>Lanzamiento acompañado</h3><p style="color: var(--muted); margin-top: 0.4rem;">Seguimiento directo por WhatsApp durante las primeras semanas de uso real.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contacto">
-    <div class="container">
-      <div class="cta-box">
-        <div>
-          <h2>¿Querés verlo funcionando con los cursos de tu colegio?</h2>
-          <p>Coordinamos una demo breve de 15 minutos o te respondemos por WhatsApp sin compromiso.</p>
-          <a href="https://wa.me/5491100000000?text=Hola%2C%20quiero%20conocer%20el%20sistema%20web%20para%20colegios" target="_blank" rel="noopener" class="btn btn-primary">Escribir por WhatsApp</a>
-        </div>
-        <form class="demo-form" id="demoForm">
-          <div><label for="nombre">Tu nombre</label><input type="text" id="nombre" placeholder="Ej. Laura Gómez" required /></div>
-          <div><label for="colegio">Nombre del colegio</label><input type="text" id="colegio" placeholder="Ej. Instituto San Martín" required /></div>
-          <div><label for="contactoInput">Teléfono o email</label><input type="text" id="contactoInput" placeholder="Ej. 11 1234-5678" required /></div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Solicitar demo</button>
-          <p class="form-msg" id="formMsg">¡Gracias! Recibimos tu solicitud y te contactamos a la brevedad.</p>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <footer><div class="container">© 2026 AulaClara — Sistema web para colegios.</div></footer>
-  <a href="https://wa.me/5491100000000?text=Hola%2C%20quiero%20consultar%20por%20el%20sistema%20web%20para%20colegios" target="_blank" rel="noopener" class="wa-float" aria-label="Consultar por WhatsApp">WhatsApp</a>
-
-  <div class="modal-backdrop" id="accessModal" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
-      <div class="modal-top">
-        <h3 id="accessTitle">Ingresar al sistema</h3>
-        <button type="button" class="modal-close" id="closeAccessModal" aria-label="Cerrar">✕</button>
-      </div>
-
-      <div class="auth-tabs" role="tablist">
-        <button type="button" class="auth-tab-btn active" data-auth-tab="real">Cuenta real</button>
-        <button type="button" class="auth-tab-btn" data-auth-tab="demo">Modo demo</button>
-      </div>
-
-      <div class="auth-pane active" id="auth-pane-real">
-        <form class="modal-form" id="realLoginForm">
-          <div><label for="authEmail">Correo institucional</label><input id="authEmail" type="email" placeholder="docente@colegio.edu.ar" required autocomplete="email" /></div>
-          <div><label for="authPassword">Contraseña</label><input id="authPassword" type="password" placeholder="••••••••" required autocomplete="current-password" /></div>
-          <div class="auth-error" id="authError"></div>
-          <p class="modal-note">Conecta con Firebase Auth y sincroniza con Firestore.</p>
-          <button type="submit" class="btn btn-primary" id="btnRealLogin" style="width:100%;">Iniciar sesión</button>
-        </form>
-      </div>
-
-      <div class="auth-pane" id="auth-pane-demo">
-        <form class="modal-form" id="roleLoginForm">
-          <div>
-            <label for="roleSelect">Rol de demostración</label>
-            <select id="roleSelect">
-              <option value="docente">Docente (Panel de aula)</option>
-              <option value="direccion">Dirección (Vista institucional, solo lectura en notas)</option>
-              <option value="familia">Familia (Portal de seguimiento)</option>
-            </select>
-          </div>
-          <div><label for="demoUser">Nombre o legajo</label><input id="demoUser" type="text" value="Prof. Laura Gómez" required /></div>
-          <p class="modal-note">Modo demostración local (sin sesión). Usa localStorage como respaldo.</p>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Entrar a la demo</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
+  <script src="./firebase-config.js"></script>
   <script>
     const SESSION_KEY = 'aulaclara_session';
+    const STORAGE_KEY = 'aulaclara_panel_v1';
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(`tab-${target}`).classList.add('active');
-      });
-    });
+    function normalizeRole(rawRole) {
+      const clean = String(rawRole || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      return ['docente', 'direccion', 'familia'].includes(clean) ? clean : null;
+    }
 
-    const demoForm = document.getElementById('demoForm');
-    demoForm.addEventListener('submit', (e) => {
+    function mapAuthError(err) {
+      const code = String(err?.code || err?.message || '').toLowerCase();
+
+      if (
+        code.includes('auth/invalid-credential') ||
+        code.includes('auth/wrong-password') ||
+        code.includes('auth/user-not-found')
+      ) {
+        return 'Correo o contraseña incorrectos. Revisá tus datos e intentá de nuevo.';
+      }
+      if (code.includes('auth/invalid-email')) {
+        return 'Ingresá un correo electrónico válido.';
+      }
+      if (code.includes('auth/too-many-requests')) {
+        return 'Demasiados intentos fallidos. Esperá unos minutos antes de reintentar.';
+      }
+      if (code.includes('auth/network-request-failed')) {
+        return 'Sin conexión a internet. Verificá tu red e intentá nuevamente.';
+      }
+      if (code.includes('auth/user-disabled')) {
+        return 'Esta cuenta fue deshabilitada. Contactá a administración.';
+      }
+      return 'No se pudo iniciar sesión. Intentá nuevamente en unos instantes.';
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.textContent = msg;
+      box.classList.add('show');
+    }
+
+    function clearError() {
+      const box = document.getElementById('errorBox');
+      box.textContent = '';
+      box.classList.remove('show');
+    }
+
+    function redirectByRole(role) {
+      window.location.href = role === 'familia' ? './familia.html' : './panel.html';
+    }
+
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    emailInput.addEventListener('input', clearError);
+    passwordInput.addEventListener('input', clearError);
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      document.getElementById('formMsg').style.display = 'block';
-      demoForm.reset();
-    });
+      clearError();
 
-    const accessModal = document.getElementById('accessModal');
-    const openAccessBtns = [document.getElementById('openAccessModal'), document.getElementById('openAccessHero')].filter(Boolean);
-    const closeAccessBtn = document.getElementById('closeAccessModal');
-    const authError = document.getElementById('authError');
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const btn = document.getElementById('btnLogin');
 
-    function openModal() { accessModal.classList.add('open'); accessModal.setAttribute('aria-hidden', 'false'); }
-    function closeModal() { accessModal.classList.remove('open'); accessModal.setAttribute('aria-hidden', 'true'); }
+      if (!window.AulaClaraFB?.signInWithEmail) {
+        showError('No se pudo inicializar Firebase en esta página.');
+        return;
+      }
 
-    openAccessBtns.forEach((btn) => btn.addEventListener('click', openModal));
-    closeAccessBtn.addEventListener('click', closeModal);
-    accessModal.addEventListener('click', (e) => { if (e.target === accessModal) closeModal(); });
-
-    document.querySelectorAll('.auth-tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.authTab;
-        document.querySelectorAll('.auth-tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.authTab === tab));
-        document.querySelectorAll('.auth-pane').forEach((p) => p.classList.toggle('active', p.id === `auth-pane-${tab}`));
-        authError.classList.remove('show');
-        authError.textContent = '';
-      });
-    });
-
-    const realLoginForm = document.getElementById('realLoginForm');
-    const btnRealLogin = document.getElementById('btnRealLogin');
-
-    realLoginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authError.classList.remove('show');
-      authError.textContent = '';
-
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-
-      btnRealLogin.disabled = true;
-      btnRealLogin.textContent = 'Ingresando...';
+      const originalLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Ingresando…';
 
       try {
         const res = await window.AulaClaraFB.signInWithEmail(email, password);
-        if (res.error) {
-          authError.textContent = res.error.message || 'No se pudo iniciar sesión.';
-          authError.classList.add('show');
+        const uid = res?.user?.uid;
+        if (!uid) throw new Error('Sin sesión activa');
+
+        const sessionInfo = await window.AulaClaraFB.getActiveSession?.();
+        const role = normalizeRole(sessionInfo?.profile?.rol);
+
+        if (!role) {
+          await window.AulaClaraFB.signOut?.();
+          sessionStorage.removeItem(SESSION_KEY);
+          showError('Tu cuenta no tiene un rol válido asignado en Firestore.');
           return;
         }
 
-        const role = res.profile?.rol || 'docente';
-        const name = res.profile?.nombre || res.user?.email || 'Usuario';
-
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-          role,
-          name,
           mode: 'firebase',
+          uid,
+          role,
+          name: sessionInfo.profile.nombre || email,
+          cursoId: sessionInfo.profile.cursoId || null,
           loggedAt: Date.now()
         }));
-
-        window.location.href = role === 'familia' ? './familia.html' : './panel.html';
+        localStorage.removeItem(STORAGE_KEY);
+        redirectByRole(role);
+      } catch (err) {
+        console.error('Error de login:', err);
+        showError(mapAuthError(err));
       } finally {
-        btnRealLogin.disabled = false;
-        btnRealLogin.textContent = 'Iniciar sesión';
+        btn.disabled = false;
+        btn.textContent = originalLabel;
       }
     });
 
-    const roleSelect = document.getElementById('roleSelect');
-    const demoUser = document.getElementById('demoUser');
-    const defaultNames = { docente: 'Prof. Laura Gómez', direccion: 'Dirección General', familia: 'Familia Alvarez' };
-    roleSelect.addEventListener('change', () => { demoUser.value = defaultNames[roleSelect.value] || 'Usuario Demo'; });
-
-    document.getElementById('roleLoginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      await window.AulaClaraFB?.signOut();
-      const role = roleSelect.value;
-      const name = demoUser.value.trim() || defaultNames[role] || 'Usuario Demo';
-
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role, name, mode: 'demo', loggedAt: Date.now() }));
-      window.location.href = role === 'familia' ? './familia.html' : './panel.html';
+    document.querySelectorAll('[data-demo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        clearError();
+        const role = normalizeRole(btn.dataset.demo) || 'docente';
+        const names = {
+          docente: 'Prof. Laura Gómez (Demo)',
+          direccion: 'Dirección General (Demo)',
+          familia: 'Familia Demo'
+        };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          mode: 'demo',
+          role,
+          name: names[role],
+          loggedAt: Date.now()
+        }));
+        redirectByRole(role);
+      });
     });
   </script>
 </body>
